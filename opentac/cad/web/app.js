@@ -814,6 +814,32 @@ canvas.addEventListener("contextmenu", (event) => {
   event.preventDefault();
 });
 
+// Double-click an edge (Select tool) to add a point on it, where clicked. The
+// point lies exactly on the edge, so the shape does not change; it only lets
+// "Set cable edge" pick part of an edge, which moves where the tail leaves.
+// Splitting the cable edge itself clears it, as deleting one of its ends does.
+canvas.addEventListener("dblclick", (event) => {
+  if (mode !== "select") return;
+  const p = pxToMm(...eventCanvasPx(event));
+  const hit = hitTest(p);
+  if (hit?.type !== "edge") return;
+  const i = hit.index;
+  const [a, b] = edgeAt(i);
+  const vx = b[0] - a[0], vy = b[1] - a[1];
+  const len2 = vx * vx + vy * vy;
+  if (!len2) return;
+  const t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / len2;
+  if (!(t > 1e-3 && t < 1 - 1e-3)) return;
+  pushUndo();
+  const verts = activeArray().slice();
+  verts.splice(i + 1, 0, [a[0] + t * vx, a[1] + t * vy]);
+  setActiveArray(verts);
+  if (editTarget === "outline" && i === 0) cableEdgeConfirmed = false;
+  angleReferenceEdge = null;
+  selected = { type: "vertex", index: i + 1 };
+  redraw(); setOutlineInfo("point added"); syncDimensionFields(); updateCadButtons();
+});
+
 canvas.addEventListener("wheel", (event) => {
   event.preventDefault();
   const [px, py] = eventCanvasPx(event);
