@@ -882,6 +882,7 @@ cadUndoBtn.addEventListener("click", () => {
     vertices: cloneVertices(vertices),
     fillVertices: cloneVertices(fillVertices),
     foldLines: foldLines.map(([a, b]) => [a.slice(), b.slice()]),
+    cableEdgeConfirmed,
   });
   restoreSnapshot(undoStack.pop());
 });
@@ -891,6 +892,7 @@ cadRedoBtn.addEventListener("click", () => {
     vertices: cloneVertices(vertices),
     fillVertices: cloneVertices(fillVertices),
     foldLines: foldLines.map(([a, b]) => [a.slice(), b.slice()]),
+    cableEdgeConfirmed,
   });
   restoreSnapshot(redoStack.pop());
 });
